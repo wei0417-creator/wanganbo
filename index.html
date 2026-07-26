@@ -6,7 +6,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">    
     <style>        
         .tab-content { display: none; }        
-        .tab-content.active { display: block; }        
+        .tab-content.active { display: block; }       
         .tab-btn.active { border-bottom: 4px solid #1e40af; color: #1e40af; font-weight: bold; }        
         .theme-btn.active { background-color: #dbeafe; border-color: #1e40af; color: #1e40af; }        
         .no-scrollbar::-webkit-scrollbar { display: none; }    
@@ -43,8 +43,10 @@
                 </div>
             </div>
         </div>
-        <button onclick="checkLogin()" class="w-full bg-blue-700 text-white font-black py-3 rounded-xl shadow-lg hover:bg-blue-800 transition text-sm tracking-wider">
-            <i class="fa-solid fa-right-to-bracket mr-2"></i>安全登入系統
+        
+        <!-- 【登入按鈕】：預設鎖定，等雲端帳號載入完畢才會解開 -->
+        <button id="login_btn" disabled onclick="checkLogin()" class="w-full bg-blue-700 text-white font-black py-3 rounded-xl shadow-lg hover:bg-blue-800 transition text-sm tracking-wider disabled:bg-slate-400 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-spinner animate-spin mr-2"></i>連線雲端資料庫中...
         </button>
         <p id="login_error" class="text-xs text-red-600 font-bold hidden"><i class="fa-solid fa-circle-exclamation mr-1"></i>帳號或密碼錯誤，請重新輸入</p>
     </div>
@@ -80,7 +82,8 @@
     </nav>
 
     <main class="container mx-auto px-4 py-6 max-w-2xl">    
-        <!-- 1. 基本資料 -->
+        
+        <!-- ================= 1. 基本資料 ================= -->
         <section id="tab-base" class="tab-content active space-y-4">        
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">            
                 <div class="flex justify-between items-center border-b pb-2">
@@ -99,10 +102,18 @@
                         <label class="text-xs font-black text-slate-500 block mb-1">填寫日期 (國曆)</label>
                         <input type="date" id="b_date" class="w-full p-1.5 border rounded bg-white text-xs font-bold">
                     </div>
+                    
                     <div class="col-span-2">
-                        <label class="text-xs font-black text-slate-500 block mb-1">開課班級</label>
-                        <input type="text" id="b_class" class="w-full p-2 border rounded bg-white text-sm" placeholder="請輸入班級名稱">
+                        <label class="text-xs font-black text-slate-500 block mb-1">開課地點</label>
+                        <select id="b_class" class="w-full p-2 border rounded bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500 font-bold">
+                            <option value="" disabled selected>請選擇開課地點</option>
+                            <option value="中社社區發展協會">中社社區發展協會</option>
+                            <option value="東衛社區發展協會">東衛社區發展協會</option>
+                            <option value="吉貝惜福長青協會">吉貝惜福長青協會</option>
+                            <option value="西衛社區發展協會">西衛社區發展協會</option>
+                        </select>
                     </div>
+
                 </div>
                 <div class="space-y-3">
                     <div class="grid grid-cols-2 gap-3">
@@ -180,7 +191,7 @@
                     </select>
                 </div>
             </div>
-            
+
             <!-- 健康與疾病史 -->
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
                 <div class="border-b pb-1"><h3 class="font-black text-blue-900 text-sm"><i class="fa-solid fa-notes-medical mr-2"></i>健康與疾病史項目</h3></div>
@@ -221,85 +232,147 @@
                 </div>
             </div>
 
-            <!-- 長者功能自評量表 -->
+            <!-- ================= 【更新】長者功能自評量表 (ICOPE) ================= -->
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
                 <div class="border-b pb-1">
-                    <h3 class="font-black text-blue-900 text-sm"><i class="fa-solid fa-clipboard-check mr-2"></i>長者功能自評量表 (長者自評版)</h3>
+                    <h3 class="font-black text-blue-900 text-sm"><i class="fa-solid fa-clipboard-check mr-2"></i>ICOPE 自評題目</h3>
                 </div>
-                <p class="text-xs text-slate-500 mb-2">請引導長輩依據過去三個月至一年的狀況回答下列問題：</p>
+                <p class="text-xs text-slate-500 mb-2">請引導長輩依據過去狀況回答下列問題：</p>
                 
-                <div class="space-y-3">
-                    <div class="bg-slate-50 p-3 rounded-xl border">
-                        <label class="text-xs font-bold text-slate-700 block mb-2">1. (認知功能) 您最近一年來，是否有記憶明顯減退的情形？</label>
-                        <div class="flex gap-4 text-xs font-bold">
-                            <label class="cursor-pointer text-red-600"><input type="radio" name="icope_1" value="是"> 是 (異常)</label>
-                            <label class="cursor-pointer text-green-700"><input type="radio" name="icope_1" value="否" checked> 否</label>
+                <div class="space-y-4">
+                    <!-- 認知功能 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-l-4 border-l-blue-500">
+                        <h4 class="text-xs font-black text-blue-800 mb-2">● 認知功能</h4>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <label class="text-xs font-bold text-slate-700">1. 最近一年來是否有記憶明顯減退的情形？</label>
+                            <div class="flex gap-4 text-xs font-bold shrink-0">
+                                <label class="cursor-pointer text-red-600"><input type="radio" name="icope_cog" value="是"> 是</label>
+                                <label class="cursor-pointer text-green-700"><input type="radio" name="icope_cog" value="否" checked> 否</label>
+                            </div>
                         </div>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border">
-                        <label class="text-xs font-bold text-slate-700 block mb-2">2. (行動功能) 您是否出現以下任一種情況？(非常擔心跌倒 / 過去一年內曾跌倒 / 需抓東西才能站起)</label>
-                        <div class="flex gap-4 text-xs font-bold">
-                            <label class="cursor-pointer text-red-600"><input type="radio" name="icope_2" value="是"> 是 (異常)</label>
-                            <label class="cursor-pointer text-green-700"><input type="radio" name="icope_2" value="否" checked> 否</label>
+
+                    <!-- 行動功能 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-l-4 border-l-green-500">
+                        <h4 class="text-xs font-black text-green-800 mb-2">● 行動功能</h4>
+                        <p class="text-xs font-bold text-slate-600 mb-2">椅子起身測試：12 秒內，雙手抱胸，連續起立坐下 5 次。</p>
+                        <div class="space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">1. 需要幾秒？</label>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <input type="number" id="icope_mob_time" class="w-20 p-1.5 border rounded bg-white text-xs font-bold text-center" placeholder="秒數">
+                                    <span class="text-xs font-bold text-slate-600">秒</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">2. 是否大於 12 秒？</label>
+                                <div class="flex gap-4 text-xs font-bold shrink-0">
+                                    <label class="cursor-pointer text-red-600"><input type="radio" name="icope_mob" value="是"> 是</label>
+                                    <label class="cursor-pointer text-green-700"><input type="radio" name="icope_mob" value="否" checked> 否</label>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border">
-                        <label class="text-xs font-bold text-slate-700 block mb-2">3. (營養不良) 在非刻意減重的情況下，過去三個月，您的體重是否減輕3公斤或以上？</label>
-                        <div class="flex gap-4 text-xs font-bold">
-                            <label class="cursor-pointer text-red-600"><input type="radio" name="icope_3" value="是"> 是 (異常)</label>
-                            <label class="cursor-pointer text-green-700"><input type="radio" name="icope_3" value="否" checked> 否</label>
+
+                    <!-- 營養不良 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-l-4 border-l-yellow-500">
+                        <h4 class="text-xs font-black text-yellow-800 mb-2">● 營養不良</h4>
+                        <div class="space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">1. 在非刻意減重情況下，過去三個月，您的體重是否減輕了 3 公斤以上？</label>
+                                <div class="flex gap-4 text-xs font-bold shrink-0">
+                                    <label class="cursor-pointer text-red-600"><input type="radio" name="icope_mal_1" value="是"> 是</label>
+                                    <label class="cursor-pointer text-green-700"><input type="radio" name="icope_mal_1" value="否" checked> 否</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">2. 過去三個月，您是否曾經食慾不好？</label>
+                                <div class="flex gap-4 text-xs font-bold shrink-0">
+                                    <label class="cursor-pointer text-red-600"><input type="radio" name="icope_mal_2" value="是"> 是</label>
+                                    <label class="cursor-pointer text-green-700"><input type="radio" name="icope_mal_2" value="否" checked> 否</label>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border">
-                        <label class="text-xs font-bold text-slate-700 block mb-2">4. (營養不良) 過去三個月，您是否曾經食慾不好？</label>
-                        <div class="flex gap-4 text-xs font-bold">
-                            <label class="cursor-pointer text-red-600"><input type="radio" name="icope_4" value="是"> 是 (異常)</label>
-                            <label class="cursor-pointer text-green-700"><input type="radio" name="icope_4" value="否" checked> 否</label>
+
+                    <!-- 視力障礙 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-l-4 border-l-purple-500">
+                        <h4 class="text-xs font-black text-purple-800 mb-2">● 視力障礙</h4>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <label class="text-xs font-bold text-slate-700">1. 您的眼睛看遠、看近或閱讀是否有困難？</label>
+                            <div class="flex gap-4 text-xs font-bold shrink-0">
+                                <label class="cursor-pointer text-red-600"><input type="radio" name="icope_vis" value="是"> 是</label>
+                                <label class="cursor-pointer text-green-700"><input type="radio" name="icope_vis" value="否" checked> 否</label>
+                            </div>
                         </div>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border">
-                        <label class="text-xs font-bold text-slate-700 block mb-2">5. (視力障礙) 您的眼睛看遠、看近或閱讀是否有困難？</label>
-                        <div class="flex gap-4 text-xs font-bold">
-                            <label class="cursor-pointer text-red-600"><input type="radio" name="icope_5" value="是" onchange="document.getElementById('icope_5_1_box').classList.remove('hidden')"> 是 (異常)</label>
-                            <label class="cursor-pointer text-green-700"><input type="radio" name="icope_5" value="否" checked onchange="document.getElementById('icope_5_1_box').classList.add('hidden')"> 否</label>
+
+                    <!-- 聽力障礙 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-l-4 border-l-orange-500">
+                        <h4 class="text-xs font-black text-orange-800 mb-2">● 聽力障礙</h4>
+                        <p class="text-xs font-bold text-slate-700 mb-2">1. 您的聽力是否出現以下 "任一種" 情況？</p>
+                        <div class="space-y-2 pl-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-medium text-slate-700">(1) 電話或手機交談時聽不清楚，或因為沒聽到鈴聲常漏接電話？</label>
+                                <div class="flex gap-4 text-xs font-bold shrink-0">
+                                    <label class="cursor-pointer text-red-600"><input type="radio" name="icope_hea_1" value="是"> 是</label>
+                                    <label class="cursor-pointer text-green-700"><input type="radio" name="icope_hea_1" value="否" checked> 否</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-medium text-slate-700">(2) 看電視/聽收音機時，常被家人或朋友說音量開太大聲？</label>
+                                <div class="flex gap-4 text-xs font-bold shrink-0">
+                                    <label class="cursor-pointer text-red-600"><input type="radio" name="icope_hea_2" value="是"> 是</label>
+                                    <label class="cursor-pointer text-green-700"><input type="radio" name="icope_hea_2" value="否" checked> 否</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-medium text-slate-700">(3) 與人交談時，常需要對方提高說話音量或再說一次</label>
+                                <div class="flex gap-4 text-xs font-bold shrink-0">
+                                    <label class="cursor-pointer text-red-600"><input type="radio" name="icope_hea_3" value="是"> 是</label>
+                                    <label class="cursor-pointer text-green-700"><input type="radio" name="icope_hea_3" value="否" checked> 否</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-medium text-slate-700">(4) 因為聽力問題而不想去參加朋友聚會或活動？</label>
+                                <div class="flex gap-4 text-xs font-bold shrink-0">
+                                    <label class="cursor-pointer text-red-600"><input type="radio" name="icope_hea_4" value="是"> 是</label>
+                                    <label class="cursor-pointer text-green-700"><input type="radio" name="icope_hea_4" value="否" checked> 否</label>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div id="icope_5_1_box" class="bg-red-50 p-3 rounded-xl border border-red-200 hidden ml-4">
-                        <label class="text-xs font-bold text-red-800 block mb-2">5-1. (視力延伸) 您過去1年是否"曾"接受眼睛檢查？</label>
-                        <div class="flex gap-4 text-xs font-bold">
-                            <label class="cursor-pointer text-green-700"><input type="radio" name="icope_5_1" value="是" checked> 是</label>
-                            <label class="cursor-pointer text-red-600"><input type="radio" name="icope_5_1" value="否"> 否 (異常)</label>
+
+                    <!-- 憂鬱 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-l-4 border-l-gray-500">
+                        <h4 class="text-xs font-black text-gray-800 mb-2">● 憂鬱</h4>
+                        <div class="space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">1. 過去兩週，您是否常感到厭煩(心煩或台語「阿雜」)，或覺得生活沒有希望？</label>
+                                <div class="flex gap-4 text-xs font-bold shrink-0">
+                                    <label class="cursor-pointer text-red-600"><input type="radio" name="icope_dep_1" value="是"> 是</label>
+                                    <label class="cursor-pointer text-green-700"><input type="radio" name="icope_dep_1" value="否" checked> 否</label>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">2. 過去兩週，您是否減少很多的活動和興趣的事？</label>
+                                <div class="flex gap-4 text-xs font-bold shrink-0">
+                                    <label class="cursor-pointer text-red-600"><input type="radio" name="icope_dep_2" value="是"> 是</label>
+                                    <label class="cursor-pointer text-green-700"><input type="radio" name="icope_dep_2" value="否" checked> 否</label>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border">
-                        <label class="text-xs font-bold text-slate-700 block mb-2">6. (聽力障礙) 您的聽力是否出現以下任一種情況？(聽不清/開太大聲/需提高音量/因聽力不想參加活動)</label>
-                        <div class="flex gap-4 text-xs font-bold">
-                            <label class="cursor-pointer text-red-600"><input type="radio" name="icope_6" value="是"> 是 (異常)</label>
-                            <label class="cursor-pointer text-green-700"><input type="radio" name="icope_6" value="否" checked> 否</label>
-                        </div>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border">
-                        <label class="text-xs font-bold text-slate-700 block mb-2">7. (憂鬱) 過去兩週，您是否常感到厭煩(心煩或「阿雜」)，或覺得生活沒有希望？</label>
-                        <div class="flex gap-4 text-xs font-bold">
-                            <label class="cursor-pointer text-red-600"><input type="radio" name="icope_7" value="是"> 是 (異常)</label>
-                            <label class="cursor-pointer text-green-700"><input type="radio" name="icope_7" value="否" checked> 否</label>
-                        </div>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border">
-                        <label class="text-xs font-bold text-slate-700 block mb-2">8. (憂鬱) 過去兩週，您是否減少很多的活動和原本您感興趣的事？</label>
-                        <div class="flex gap-4 text-xs font-bold">
-                            <label class="cursor-pointer text-red-600"><input type="radio" name="icope_8" value="是"> 是 (異常)</label>
-                            <label class="cursor-pointer text-green-700"><input type="radio" name="icope_8" value="否" checked> 否</label>
-                        </div>
-                    </div>
+                    
                     <div class="text-[10px] text-slate-400 bg-slate-100 p-2 rounded">
                         * 以上功能評估結果如有異常，可於回診時請教醫師，或查找長者社區資源整合運用平台。
                     </div>
                 </div>
             </div>
+            <!-- ========================================================================= -->
         </section>
-        
-        <!-- 2. 行動力 (肌力與 SPPB) -->
+
+        <!-- ================= 2. 行動力 (肌力與 SPPB) ================= -->
         <section id="tab-phy" class="tab-content space-y-6">        
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
                 <div class="flex items-center gap-1 border-b pb-2"><span class="text-blue-800 text-lg"><i class="fa-solid fa-dumbbell"></i></span><h2 class="font-black text-blue-900 text-base"> 基礎功能常模測試</h2></div>
@@ -338,7 +411,10 @@
                         <div class="bg-white p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
                             <div>B. 半並排站立 <span class="text-[10px] text-slate-400 block sm:inline sm:ml-1">(Semi-tandem stand)</span></div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[10px] text-slate-500 bg-slate-100 px-2 py-1 rounded font-bold">符合基準 (固定計 1 分)</span>
+                                <select id="sppb_bal_b" onchange="judgeAllPhy()" class="p-1.5 border rounded bg-slate-50 text-xs">
+                                    <option value="1">保持 10 秒 (1分)</option>
+                                    <option value="0">少於 10 秒 (0分)</option>
+                                </select>
                             </div>
                         </div>
                         <div class="bg-white p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
@@ -378,7 +454,7 @@
             </div>
         </section>
 
-        <!-- 3. 認知力 (Mini-Cog™) -->
+        <!-- ================= 3. 認知力 (Mini-Cog™) ================= -->
         <section id="tab-cog" class="tab-content space-y-4">        
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">            
                 <div class="flex justify-between items-center border-b pb-2">
@@ -451,7 +527,7 @@
             </div>    
         </section>
 
-        <!-- 4. 社會參與力 (GDS) -->
+        <!-- ================= 4. 社會參與力 (GDS) ================= -->
         <section id="tab-psy" class="tab-content">
             <div class="bg-white p-6 rounded-2xl border border-purple-200 shadow-sm">
                 <div class="flex justify-between items-center border-b pb-2 mb-4">
@@ -463,11 +539,12 @@
             </div>
         </section>
         
-        <!-- 5. 三力處表 -->
+        <!-- ================= 5. 三力處表 ================= -->
         <section id="tab-result" class="tab-content space-y-6">
             <div id="action-panel" class="p-6 bg-blue-50 rounded-3xl border-2 border-blue-200 text-center space-y-4">
                 <button onclick="generateFinalReport()" class="w-full bg-blue-700 text-white font-black py-4 rounded-2xl shadow-xl hover:bg-blue-800 transition"><i class="fa-solid fa-chart-pie mr-2"></i>第一步：產生報表與三力學處方</button>
                 <button id="saveBtn" onclick="submitToGoogle()" class="hidden w-full bg-green-600 text-white font-black py-4 rounded-2xl shadow-xl hover:bg-green-700 transition"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>第二步：上傳資料至試算表</button>
+                <button id="nextBtn" onclick="resetForm()" class="hidden w-full bg-amber-500 text-white font-black py-4 rounded-2xl shadow-xl hover:bg-amber-600 transition"><i class="fa-solid fa-user-plus mr-2"></i>第三步：清空並新增下一位長者</button>
             </div>
             
             <div id="final-report" class="hidden bg-white p-6 rounded-[32px] border-t-[12px] border-blue-700 shadow-2xl space-y-6">
@@ -569,11 +646,11 @@
                         </select>
                     </div>
                 </div>
-                <button onclick="addNewAccount()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl transition text-xs shadow-md">
+                <button id="add_account_btn" onclick="addNewAccount()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl transition text-xs shadow-md">
                     <i class="fa-solid fa-user-plus mr-1"></i>確認新增此帳號
                 </button>
                 <div class="pt-2">
-                    <p class="text-[10px] font-bold text-slate-400 mb-1.5"><i class="fa-solid fa-list mr-1"></i>現存用戶清單：</p>
+                    <p class="text-[10px] font-bold text-slate-400 mb-1.5"><i class="fa-solid fa-list mr-1"></i>現存雲端用戶清單：</p>
                     <div id="account-list-display" class="space-y-1 max-h-[120px] overflow-y-auto text-[11px] pr-1"></div>
                 </div>
             </div>
@@ -586,12 +663,12 @@
 
 <!-- ================= 💻 核心驅動引擎 ================= -->
 <script>
-    const scriptURL = 'https://script.google.com/macros/s/AKfycbyDZLru4UqhdHZgYc1IB6sjvl7kL6EqqV0NsBlI4rMlxdlbmM2fLnC1yuPHflRVdQ0F/exec';
+    // ⚠️ 請務必替換為你 Google Apps Script 重新部署後產生的「全新網址」
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxSECLrLHycn66ror3Ap6wsJM3vE3JGtRGRFSij_-rlAbg8kfy3J8kzmGy1KF-7cIfl/exec';
     
     const DEFAULT_ROLES = {
         "admin": { pass: "wangan999", name: "最高管理者 (擁有者)" },
-        "staff": { pass: "staff115", name: "一般員工 / 操作員" },
-        "guest": { pass: "guest888", name: "外部檢視者 (訪客)" }
+        "staff": { pass: "staff115", name: "一般員工 / 操作員" }
     };
 
     const MINICOG_THEMES = {
@@ -612,7 +689,7 @@
         { q: "6. 您是否會常常害怕將有不幸的事情發生在您身上了嗎？<br><span class='text-slate-400 text-xs'>(台：您會驚說您會遇著不幸的事情麼？)</span>", key: "是" },
         { q: "7. 您是否大部份的時間都感到快樂？<br><span class='text-slate-400 text-xs'>(台：您是不是大部份的時間攏感覺快樂？)</span>", key: "否" },
         { q: "8. 您是否常常感到無論做什麼事，都沒有用？<br><span class='text-slate-400 text-xs'>(台：您會常常感覺不管做什麼事，攏無路用麼？)</span>", key: "是" },
-        { q: "9. 您是否比較喜歡待在家裡而較不喜歡外出及不喜歡做新的事？<br><span class='text-slate-400 text-xs'>(台：您會較愛待在厝裡，較不愛出外，亦不愛做未曾做過的事情麼？)</span>", key: "是" },
+        { q: "9. 您是否比較喜歡待在家裡而較不喜歡外出及不喜歡做新的事？<br><span class='text-slate-400 text-xs'>(台：您會較愛待在厝裡，較不出外，亦不愛做未曾做過的事情麼？)</span>", key: "是" },
         { q: "10. 您是否覺得現在有記憶力不好的困擾？<br><span class='text-slate-400 text-xs'>(台：您會感覺您比大部份的人有卡多記智不好的問題麼？)</span>", key: "是" },
         { q: "11. 您是否覺得「現在還能活著」是很好的事？<br><span class='text-slate-400 text-xs'>(台：您會感覺「現在還能活著」真好？)</span>", key: "否" },
         { q: "12. 您是否覺得您現在活得真沒有價值？<br><span class='text-slate-400 text-xs'>(台：您會感覺您現在活得真無價值麼？)</span>", key: "是" },
@@ -636,33 +713,24 @@
     let sppbGlobalTotal = 0;
     let clockImageDataUrl = ""; 
 
-    function initUserDatabase() {
+    // ========== 網頁打開時，從雲端下載最新帳號清單 ==========
+    async function loadCloudAccounts() {
         try {
-            if (typeof(Storage) !== "undefined") {
-                if (!localStorage.getItem('WANGAN_USER_DB')) {
-                    localStorage.setItem('WANGAN_USER_DB', JSON.stringify(DEFAULT_ROLES));
-                }
-                MEMORY_USER_DB = JSON.parse(localStorage.getItem('WANGAN_USER_DB'));
-            } else {
-                MEMORY_USER_DB = DEFAULT_ROLES;
-            }
-        } catch (e) {
+            const response = await fetch(scriptURL);
+            const data = await response.json();
+            MEMORY_USER_DB = data;
+            
+            // 下載成功，解開登入按鈕
+            const loginBtn = document.getElementById('login_btn');
+            loginBtn.innerText = "安全登入系統";
+            loginBtn.disabled = false;
+        } catch (error) {
+            console.error("載入雲端帳號失敗，切換為預設離線帳號", error);
             MEMORY_USER_DB = DEFAULT_ROLES;
+            const loginBtn = document.getElementById('login_btn');
+            loginBtn.innerText = "安全登入系統 (離線模式)";
+            loginBtn.disabled = false;
         }
-    }
-
-    function getUserDB() {
-        const currentDB = (typeof(Storage) !== "undefined" && localStorage.getItem('WANGAN_USER_DB')) ? JSON.parse(localStorage.getItem('WANGAN_USER_DB')) : MEMORY_USER_DB;
-        return (currentDB && Object.keys(currentDB).length > 0) ? currentDB : DEFAULT_ROLES;
-    }
-
-    function saveUserDB(dbObj) {
-        MEMORY_USER_DB = dbObj;
-        try {
-            if (typeof(Storage) !== "undefined") {
-                localStorage.setItem('WANGAN_USER_DB', JSON.stringify(dbObj));
-            }
-        } catch(e) {}
     }
 
     function checkLogin() {
@@ -671,11 +739,10 @@
         const errorMsg = document.getElementById('login_error');
         const loginScreen = document.getElementById('login-screen');
         const mainSystem = document.getElementById('main-system');
-        const currentDB = getUserDB();
 
-        if (currentDB[userInput] && currentDB[userInput].pass === passInput) {
+        if (MEMORY_USER_DB[userInput] && MEMORY_USER_DB[userInput].pass === passInput) {
             currentRole = userInput;
-            document.getElementById('current-role').innerText = currentDB[userInput].name;
+            document.getElementById('current-role').innerText = MEMORY_USER_DB[userInput].name;
             applyPermissions();
             loginScreen.classList.add('hidden');
             mainSystem.classList.remove('opacity-0', 'pointer-events-none');
@@ -714,8 +781,16 @@
         
         document.querySelectorAll('.disease-cb, .prob-cb').forEach(cb => cb.checked = false);
         
+        // 重設 ICOPE
+        document.querySelectorAll('input[type="radio"][name^="icope_"]').forEach(el => {
+            if(el.value === '否') el.checked = true;
+        });
+        const mobTime = document.getElementById('icope_mob_time');
+        if (mobTime) mobTime.value = "";
+
         document.getElementById('final-report').classList.add('hidden');
         document.getElementById('saveBtn').classList.add('hidden');
+        document.getElementById('nextBtn').classList.add('hidden');
         document.getElementById('mc-word-display').classList.add('hidden');
         
         clearClockImage(); 
@@ -732,14 +807,36 @@
         if (file) {
             const reader = new FileReader();
             reader.onload = function(e) {
-                clockImageDataUrl = e.target.result;
-                document.getElementById('clock_image_preview').src = clockImageDataUrl;
-                document.getElementById('clock_image_preview_container').classList.remove('hidden');
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 600; 
+                    const MAX_HEIGHT = 600; 
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+                    } else {
+                        if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    clockImageDataUrl = canvas.toDataURL('image/jpeg', 0.6);
+                    
+                    document.getElementById('clock_image_preview').src = clockImageDataUrl;
+                    document.getElementById('clock_image_preview_container').classList.remove('hidden');
+                }
+                img.src = e.target.result;
             }
             reader.readAsDataURL(file);
         }
     }
-
+        
     function clearClockImage() {
         clockImageDataUrl = "";
         document.getElementById('clock_image_input').value = "";
@@ -817,8 +914,9 @@
         });
 
         const balA = parseInt(document.getElementById('sppb_bal_a').value) || 0;
+        const balB = parseInt(document.getElementById('sppb_bal_b').value) || 0;
         const balC = parseInt(document.getElementById('sppb_bal_c').value) || 0;
-        const balTotalScore = balA + 1 + balC;
+        const balTotalScore = balA + balB + balC;
 
         const gaitDistSelect = document.querySelector('input[name="sppb_gait_dist"]:checked');
         const gaitDist = gaitDistSelect ? parseInt(gaitDistSelect.value) : 4;
@@ -882,8 +980,10 @@
         const ps = ((15 - gdsRawScore) / 15) * 100;
         const total = (pc + pp + ps + (sppbGlobalTotal/12)*100) / 4;
 
+        const isOperator = currentRole === "admin" || (MEMORY_USER_DB[currentRole] && MEMORY_USER_DB[currentRole].name.includes('操作員'));
+
         document.getElementById('final-report').classList.remove('hidden');
-        if(currentRole === "admin" || currentRole === "staff") { document.getElementById('saveBtn').classList.remove('hidden'); }
+        if(isOperator) { document.getElementById('saveBtn').classList.remove('hidden'); }
         
         document.getElementById('rn').innerText = document.getElementById('b_name').value || "未命名受試者";
         document.getElementById('rt').innerText = total.toFixed(1) + "%";
@@ -947,91 +1047,116 @@
     }
 
     async function submitToGoogle() {
-        if(currentRole !== "admin" && currentRole !== "staff") return alert("權限不足，無法執行同步。");
-        const btn = document.getElementById('saveBtn');
-        const nameVal = document.getElementById('b_name').value;
-        if(!nameVal) return alert("請填寫姓名！");
-        btn.disabled = true;
-        btn.innerHTML = "<i class='fa-solid fa-spinner animate-spin mr-2'></i>同步中...";
+        const isOperator = currentRole === "admin" || (MEMORY_USER_DB[currentRole] && MEMORY_USER_DB[currentRole].name.includes('操作員'));
 
-        const stageVal = document.querySelector('input[name="b_stage"]:checked').value;
+        if(!isOperator) return alert("權限不足，無法執行同步。");
+        const btn = document.getElementById('saveBtn');
+        
+        const nameVal = document.getElementById('b_name')?.value || "";
+        if(!nameVal) {
+            alert("請填寫姓名！");
+            return;
+        }
+        
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = "<i class='fa-solid fa-spinner animate-spin mr-2'></i>同步中...";
+        }
+
+        const stageVal = document.querySelector('input[name="b_stage"]:checked')?.value || "未選擇";
+        
         const diseaseArr = [];
         document.querySelectorAll('.disease-cb:checked').forEach(cb => {
-            if(cb.value === "10.其他") diseaseArr.push("其他:" + document.getElementById('dis_other_text').value);
+            if(cb.value === "10.其他") diseaseArr.push("其他:" + (document.getElementById('dis_other_text')?.value || "無"));
             else diseaseArr.push(cb.value);
         });
+        
         const probArr = [];
         document.querySelectorAll('.prob-cb:checked').forEach(cb => {
-            if(cb.value === "7.其他") probArr.push("其他:" + document.getElementById('prob_other_text').value);
+            if(cb.value === "7.其他") probArr.push("其他:" + (document.getElementById('prob_other_text')?.value || "無"));
             else probArr.push(cb.value);
         });
 
+        // 重新擷取新的 ICOPE 資料格式
         const icopeData = [];
-        for(let i=1; i<=8; i++) {
-            const val = document.querySelector(`input[name="icope_${i}"]:checked`)?.value || '否';
-            icopeData.push(`Q${i}:${val}`);
-        }
-        const q5_1 = document.querySelector('input[name="icope_5_1"]:checked')?.value || '否';
-        if(document.querySelector('input[name="icope_5"]:checked')?.value === '是') {
-            icopeData.push(`Q5-1:${q5_1}`);
-        }
+        icopeData.push(`認知Q1:` + (document.querySelector('input[name="icope_cog"]:checked')?.value || '否'));
+        icopeData.push(`行動Q1:` + (document.getElementById('icope_mob_time')?.value || '0') + '秒');
+        icopeData.push(`行動Q2:` + (document.querySelector('input[name="icope_mob"]:checked')?.value || '否'));
+        icopeData.push(`營養Q1:` + (document.querySelector('input[name="icope_mal_1"]:checked')?.value || '否'));
+        icopeData.push(`營養Q2:` + (document.querySelector('input[name="icope_mal_2"]:checked')?.value || '否'));
+        icopeData.push(`視力Q1:` + (document.querySelector('input[name="icope_vis"]:checked')?.value || '否'));
+        icopeData.push(`聽力(1):` + (document.querySelector('input[name="icope_hea_1"]:checked')?.value || '否'));
+        icopeData.push(`聽力(2):` + (document.querySelector('input[name="icope_hea_2"]:checked')?.value || '否'));
+        icopeData.push(`聽力(3):` + (document.querySelector('input[name="icope_hea_3"]:checked')?.value || '否'));
+        icopeData.push(`聽力(4):` + (document.querySelector('input[name="icope_hea_4"]:checked')?.value || '否'));
+        icopeData.push(`憂鬱Q1:` + (document.querySelector('input[name="icope_dep_1"]:checked')?.value || '否'));
+        icopeData.push(`憂鬱Q2:` + (document.querySelector('input[name="icope_dep_2"]:checked')?.value || '否'));
 
-        const mcStep1 = document.querySelector('input[name="mc_step1_status"]:checked').value;
+        const mcStep1 = document.querySelector('input[name="mc_step1_status"]:checked')?.value || "未選擇";
 
         const checkedBoxes = document.querySelectorAll('.mc-recall-cb:checked');
         const mcRecallScore = checkedBoxes.length;
         const rememberedWords = Array.from(checkedBoxes).map(cb => cb.value).join('、') || "無";
         
-        const mcClockScore = parseInt(document.getElementById('mc_clock_score_select').value) || 0;
+        const mcClockScore = parseInt(document.getElementById('mc_clock_score_select')?.value) || 0;
         const miniCogTotalScore = mcRecallScore + mcClockScore;
 
         const params = new URLSearchParams();
         params.append('u_stage', stageVal);
-        params.append('u_date', document.getElementById('b_date').value);
-        params.append('u_class', document.getElementById('b_class').value);
+        params.append('u_date', document.getElementById('b_date')?.value || "");
+        params.append('u_class', document.getElementById('b_class')?.value || "");
         params.append('u_name', nameVal);
-        params.append('u_id', document.getElementById('b_id').value);
-        params.append('u_gender', document.getElementById('b_gender').value);
-        params.append('u_birthday', document.getElementById('b_birthday').value);
-        params.append('u_age', document.getElementById('b_age').value);
-        params.append('u_phone', document.getElementById('b_phone').value);
-        params.append('u_location', document.getElementById('b_city').value + document.getElementById('b_district').value);
-        params.append('u_indigenous', document.querySelector('input[name="b_indigenous"]:checked').value);
-        params.append('u_living', document.querySelector('input[name="b_living"]:checked').value);
-        params.append('u_education', document.getElementById('b_education').value);
+        params.append('u_id', document.getElementById('b_id')?.value || "");
+        params.append('u_gender', document.getElementById('b_gender')?.value || "");
+        params.append('u_birthday', document.getElementById('b_birthday')?.value || "");
+        params.append('u_age', document.getElementById('b_age')?.value || "");
+        params.append('u_phone', document.getElementById('b_phone')?.value || "");
+        params.append('u_location', (document.getElementById('b_city')?.value || "") + (document.getElementById('b_district')?.value || ""));
+        
+        params.append('u_indigenous', document.querySelector('input[name="b_indigenous"]:checked')?.value || "未選擇");
+        params.append('u_living', document.querySelector('input[name="b_living"]:checked')?.value || "未選擇");
+        params.append('u_education', document.getElementById('b_education')?.value || "");
         params.append('u_diseases', diseaseArr.join(','));
         params.append('u_problems', probArr.join(','));
-        params.append('u_self_health', document.querySelector('input[name="b_self_health"]:checked').value);
-        params.append('u_self_fill', document.getElementById('b_self_fill').checked ? "是" : "否");
+        
+        params.append('u_self_health', document.querySelector('input[name="b_self_health"]:checked')?.value || "無此欄位");
+        params.append('u_self_fill', document.getElementById('b_self_fill')?.checked ? "是" : "否");
 
         params.append('u_icope_self', icopeData.join(','));
 
-        params.append('u_sppb_total', sppbGlobalTotal);
-        params.append('u_sppb_bal_a', document.getElementById('sppb_bal_a').value);
-        params.append('u_sppb_bal_c', document.getElementById('sppb_bal_c').value);
-        params.append('u_chair_five_time', document.getElementById('sppb_chair_time').value);
+        params.append('u_sppb_total', sppbGlobalTotal || 0);
+        params.append('u_sppb_bal_a', document.getElementById('sppb_bal_a')?.value || 0);
+        params.append('u_sppb_bal_b', document.getElementById('sppb_bal_b')?.value || 0);
+        params.append('u_sppb_bal_c', document.getElementById('sppb_bal_c')?.value || 0);
+        params.append('u_chair_five_time', document.getElementById('sppb_chair_time')?.value || 0);
 
-        params.append('u_total', document.getElementById('rt').innerText);
-        params.append('u_minicog_version', selectedMiniCogVersion);
+        params.append('u_total', document.getElementById('rt')?.innerText || "");
+        params.append('u_minicog_version', selectedMiniCogVersion || "1");
         
         params.append('u_cog', `總分:${miniCogTotalScore} (複誦:${mcStep1}, 回憶:[${rememberedWords}])`);
         
-        params.append('u_clock_image', clockImageDataUrl);
+        params.append('u_clock_image', clockImageDataUrl || "");
         
         let gdsRawScore = 0;
-        GDS_QUESTIONS.forEach((item, index) => {
-            const radios = document.getElementsByName(`gds_${index}`);
-            let selectedVal = "否";
-            for (const radio of radios) { if (radio.checked) { selectedVal = radio.value; break; } }
-            if (selectedVal === item.key) gdsRawScore += 1;
-        });
+        if (typeof GDS_QUESTIONS !== 'undefined') {
+            GDS_QUESTIONS.forEach((item, index) => {
+                const radios = document.getElementsByName(`gds_${index}`);
+                let selectedVal = "否";
+                for (const radio of radios) { if (radio.checked) { selectedVal = radio.value; break; } }
+                if (selectedVal === item.key) gdsRawScore += 1;
+            });
+        }
         params.append('u_psy', gdsRawScore);
         
-        params.append('u_chair', document.getElementById('p_chair').value);
-        params.append('u_arm', document.getElementById('p_arm').value);
-        params.append('u_grip', document.getElementById('p_grip').value);
-        params.append('u_gait', document.getElementById('p_gait').value);
-        params.append('u_status', document.getElementById('rs').innerText + " | " + document.getElementById('sppb_rs').innerText + " | " + document.getElementById('gds_rs').innerText);
+        params.append('u_chair', document.getElementById('p_chair')?.value || 0);
+        params.append('u_arm', document.getElementById('p_arm')?.value || 0);
+        params.append('u_grip', document.getElementById('p_grip')?.value || 0);
+        params.append('u_gait', document.getElementById('p_gait')?.value || 0);
+        
+        const statusStr = (document.getElementById('rs')?.innerText || "") + " | " + 
+                          (document.getElementById('sppb_rs')?.innerText || "") + " | " + 
+                          (document.getElementById('gds_rs')?.innerText || "");
+        params.append('u_status', statusStr);
 
         try {
             await fetch(scriptURL, {
@@ -1041,48 +1166,133 @@
                 body: params.toString()
             });
             alert("✅ 儲存成功！數據已同步至雲端。");
-            btn.innerHTML = "<i class='fa-solid fa-check-double mr-2'></i>已成功存檔";
+            if (btn) btn.innerHTML = "<i class='fa-solid fa-check-double mr-2'></i>已成功存檔";
+            
+            // 存檔成功後，顯示「新增下一位長者」的按鈕
+            document.getElementById('nextBtn').classList.remove('hidden');
+
         } catch(e) {
             alert("連線失敗，請檢查網路。");
-            btn.disabled = false;
-            btn.innerHTML = "<i class='fa-solid fa-arrow-rotate-right mr-2'></i>重試上傳";
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = "<i class='fa-solid fa-arrow-rotate-right mr-2'></i>重試上傳";
+            }
         }
+    }
+
+    // ========== 清空表單並準備輸入下一位 ==========
+    function resetForm() {
+        if(!confirm("確定要清空目前畫面資料，開始新增下一位長者嗎？")) return;
+        
+        document.getElementById('b_name').value = "";
+        document.getElementById('b_id').value = "";
+        document.getElementById('b_birthday').value = "";
+        document.getElementById('b_age').value = "65"; 
+        document.getElementById('b_phone').value = "";
+        document.getElementById('b_class').value = ""; 
+        document.getElementById('p_chair').value = "";
+        document.getElementById('p_arm').value = "";
+        document.getElementById('p_grip').value = "";
+        document.getElementById('p_gait').value = "";
+        document.getElementById('sppb_chair_time').value = "";
+        document.getElementById('dis_other_text').value = "";
+        document.getElementById('prob_other_text').value = "";
+        document.getElementById('b_self_fill').checked = false;
+        
+        document.querySelectorAll('.disease-cb, .prob-cb').forEach(cb => cb.checked = false);
+        
+        // 重新設定 ICOPE 到預設值
+        document.querySelectorAll('input[type="radio"][name^="icope_"]').forEach(el => {
+            if(el.value === '否') el.checked = true;
+        });
+        const mobTime = document.getElementById('icope_mob_time');
+        if (mobTime) mobTime.value = "";
+
+        clearClockImage();
+        setMiniCogTheme('1'); 
+        
+        for(let i=0; i<15; i++) {
+            const r否 = document.getElementsByName(`gds_${i}`)[1];
+            if(r否) r否.checked = true;
+        }
+
+        document.getElementById('final-report').classList.add('hidden');
+        document.getElementById('nextBtn').classList.add('hidden');
+        
+        const saveBtn = document.getElementById('saveBtn');
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = "<i class='fa-solid fa-cloud-arrow-up mr-2'></i>第二步：上傳資料至試算表";
+        saveBtn.classList.add('hidden');
+        
+        showTab('base');
+        window.scrollTo(0,0);
     }
 
     function applyPermissions() {
         const btnResult = document.getElementById('btn-result');
         const actionPanel = document.getElementById('action-panel');
         const adminPanel = document.getElementById('admin-management-panel');
-        if (currentRole === "admin") {
+        
+        const isAdmin = currentRole === "admin";
+        const isOperator = MEMORY_USER_DB[currentRole] && MEMORY_USER_DB[currentRole].name.includes('操作員');
+
+        if (isAdmin) {
             btnResult.style.display = "block"; actionPanel.style.display = "block"; adminPanel.classList.remove('hidden'); renderAccountList(); showTab('base');
-        } else if (currentRole === "staff") {
+        } else if (isOperator) {
             btnResult.style.display = "block"; actionPanel.style.display = "block"; adminPanel.classList.add('hidden'); showTab('base');
         } else {
             btnResult.style.display = "block"; actionPanel.style.display = "none"; adminPanel.classList.add('hidden'); document.getElementById('final-report').classList.remove('hidden'); showTab('result');
         }
     }
 
-    function addNewAccount() {
+    // ========== 新增帳號並同步寫入雲端 ==========
+    async function addNewAccount() {
         if(currentRole !== 'admin') return;
         const newU = document.getElementById('new_username').value.trim().toLowerCase();
         const newP = document.getElementById('new_password').value.trim();
         const newR = document.getElementById('new_role').value;
         if(!newU || !newP) return alert("請完整填寫新帳號與密碼！");
-        let currentDB = getUserDB();
-        if(currentDB[newU]) return alert("此帳號名稱已存在！");
+        
+        if(MEMORY_USER_DB[newU]) return alert("此帳號名稱已存在！");
+        
+        const btn = document.getElementById('add_account_btn');
+        btn.disabled = true;
+        btn.innerText = "雲端新增中...";
+
         const roleNames = { "staff": "一般員工 / 操作員", "guest": "外部檢視者 (訪客)" };
-        currentDB[newU] = { pass: newP, name: roleNames[newR] };
-        saveUserDB(currentDB);
-        alert(`✅ 帳號 [${newU}] 新增成功！`);
-        document.getElementById('new_username').value = ""; document.getElementById('new_password').value = ""; renderAccountList();
+        const newName = roleNames[newR];
+
+        const params = new URLSearchParams();
+        params.append('action', 'addAccount');
+        params.append('new_user', newU);
+        params.append('new_pass', newP);
+        params.append('new_name', newName);
+
+        try {
+            await fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: params.toString()
+            });
+            // 寫入本機快取以便即時顯示
+            MEMORY_USER_DB[newU] = { pass: newP, name: newName };
+            alert(`✅ 帳號 [${newU}] 已成功新增至雲端！\n以後換電腦也能直接登入囉！`);
+            document.getElementById('new_username').value = ""; 
+            document.getElementById('new_password').value = ""; 
+            renderAccountList();
+        } catch(e) {
+            alert("新增失敗，請檢查網路連線。");
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-user-plus mr-1"></i>確認新增此帳號';
     }
 
     function renderAccountList() {
-        const currentDB = getUserDB();
         const listDisplay = document.getElementById('account-list-display');
-        listDisplay.innerHTML = Object.keys(currentDB).map(username => {
-            let roleColor = username === 'admin' ? 'text-yellow-400' : (currentDB[username].name.includes('操作員') ? 'text-emerald-400' : 'text-blue-400');
-            return `<div class="flex justify-between items-center bg-slate-800 p-2 rounded border border-slate-700"><span>👤 帳號: <strong class="text-white">${username}</strong> (密碼: ${currentDB[username].pass})</span><span class="${roleColor} font-bold">${currentDB[username].name}</span></div>`;
+        listDisplay.innerHTML = Object.keys(MEMORY_USER_DB).map(username => {
+            let roleColor = username === 'admin' ? 'text-yellow-400' : (MEMORY_USER_DB[username].name.includes('操作員') ? 'text-emerald-400' : 'text-blue-400');
+            return `<div class="flex justify-between items-center bg-slate-800 p-2 rounded border border-slate-700"><span>👤 帳號: <strong class="text-white">${username}</strong> (密碼: ${MEMORY_USER_DB[username].pass})</span><span class="${roleColor} font-bold">${MEMORY_USER_DB[username].name}</span></div>`;
         }).join('');
     }
 
@@ -1095,7 +1305,7 @@
     }
 
     window.onload = function() {
-        initUserDatabase();
+        loadCloudAccounts(); // 網頁載入時直接從雲端下載帳號庫
         document.getElementById('b_date').value = new Date().toISOString().split('T')[0];
 
         setMiniCogTheme('1');
